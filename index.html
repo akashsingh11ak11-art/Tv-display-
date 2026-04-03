@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Gurudwara TV Display</title>
+  <style>
+    body { background: #000; color: #fff; margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center; font-family: sans-serif; overflow: hidden;}
+    #tv-text { font-size: 6vw; text-align: center; padding: 20px; line-height: 1.5; font-weight: bold; transition: font-size 0.3s ease;}
+    #qr-container { position: absolute; bottom: 30px; right: 30px; background: white; padding: 10px; border-radius: 10px; text-align: center; transition: 0.5s; }
+  </style>
+</head>
+<body>
+  <div id="tv-text">ੴ ਵਾਹਿਗੁਰੂ</div>
+
+  <div id="qr-container">
+    <img src="Remote-qr.png.png" alt="Scan QR" style="width: 150px; height: 150px;">
+    <p style="color: black; font-size: 14px; margin: 5px 0 0 0; font-weight: bold;">Scan for Remote</p>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDtyqhc-SImOarI0CNptSgGHeeiQ5yvd5E",
+      authDomain: "guruthare-display.firebaseapp.com",
+      projectId: "guruthare-display",
+      storageBucket: "guruthare-display.firebasestorage.app",
+      messagingSenderId: "244832156691",
+      appId: "1:244832156691:web:476d185c00ee68294413e6",
+      databaseURL: "https://guruthare-display-default-rtdb.firebaseio.com/"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    onValue(ref(db, 'gurudwara/currentLine'), (snapshot) => {
+      const data = snapshot.val();
+      if (data) document.getElementById('tv-text').innerText = data;
+    });
+
+    onValue(ref(db, 'gurudwara/qrVisible'), (snapshot) => {
+      const isVisible = snapshot.val();
+      const qrDiv = document.getElementById('qr-container');
+      if (isVisible === false) { qrDiv.style.display = 'none'; } else { qrDiv.style.display = 'block'; }
+    });
+  </script>
+</body>
+</html>
